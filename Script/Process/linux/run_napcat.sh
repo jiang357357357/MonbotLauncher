@@ -29,6 +29,9 @@ case "$kind" in
     exec bash -lc "$NAPCAT_CUSTOM_COMMAND"
     ;;
   shell)
+    if [[ -x "$PROJECT_ROOT/scripts/run-napcat-shell.sh" && -f "$PROJECT_ROOT/napcat/libnapcat_launcher.so" ]]; then
+      exec bash "$PROJECT_ROOT/scripts/run-napcat-shell.sh" "$@"
+    fi
     args=(--no-sandbox)
     if [[ -n "$NAPCAT_QQ_ACCOUNT" ]]; then
       args+=(-q "$NAPCAT_QQ_ACCOUNT")

@@ -153,6 +153,14 @@ find_first_appimage() {
 }
 
 napcat_shell_plugin_entry() {
+  local bundled_entry
+  for bundled_entry in "$NAPCAT_HOME/Napcat/napcat.mjs" "$NAPCAT_INSTALL_BASE_DIR/napcat.mjs"; do
+    if [[ -f "$bundled_entry" ]]; then
+      printf '%s\n' "$bundled_entry"
+      return 0
+    fi
+  done
+
   if [[ -z "${NAPCAT_QQ_EXECUTABLE:-}" ]]; then
     return 1
   fi
@@ -201,7 +209,8 @@ fi
 if [[ -z "$NAPCAT_QQ_EXECUTABLE" ]]; then
   NAPCAT_QQ_EXECUTABLE="$(find_first_executable \
     "$NAPCAT_INSTALL_BASE_DIR/opt/QQ/qq" \
-    "$NAPCAT_HOME/Napcat/opt/QQ/qq" || true)"
+    "$NAPCAT_HOME/Napcat/opt/QQ/qq" \
+    "/opt/QQ/qq" || true)"
 fi
 
 if [[ -z "$NAPCAT_APPIMAGE" ]]; then
