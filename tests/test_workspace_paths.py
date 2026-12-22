@@ -100,6 +100,12 @@ class WorkspacePathTests(unittest.TestCase):
         self.bash((project / "Script/Process/linux/status_process.sh").as_posix())
         self.assertEqual(trace.read_text().splitlines(),
                          ["bot start --skip-napcat", "bot status", "napcat status", "bot status"])
+        trace.write_text("")
+        self.bash((project / "Script/Cmd/linux/start.sh").as_posix())
+        self.assertNotIn("napcat start", trace.read_text())
+        self.write(self.root / "Config/ENV/bot.env", "MON_QQBOT_PROVIDER=napcat\n")
+        self.bash((project / "Script/Cmd/linux/start.sh").as_posix())
+        self.assertIn("napcat start", trace.read_text())
         self.assertFalse((project.parent / "Script/launch").exists())
 
     def test_linux_napcat_keeps_sibling_portable_monpm_control(self):
@@ -131,6 +137,25 @@ class WorkspacePathTests(unittest.TestCase):
         self.assertIn("DLC/BotLauncher", output)
         self.assertTrue((project / "napcat").is_dir())
         self.assertIn("install.sh", output)
+
+    def test_windows_dedicated_qq_does_not_fall_back(self):
+        project = self.project()
+        self.env["LOCALAPPDATA"] = str(self.root)
+        client = self.root / "EDEN/NapCat/QQNT"
+        exe = self.write(client / "QQ.exe")
+        self.write(client.parent / "qq-version.txt", "9.9.36-53644")
+        self.write(client / "versions/9.9.36-53644/QQNT.dll")
+        config = self.write(client / "versions/config.json", '{"curVersion":"9.9.36-53644"}')
+        source = f". {ps_quote(project / 'Script/Process/win/napcat_common.ps1')}; "
+        self.assertEqual(Path(self.powershell(source + "Get-NapCatQqExecutable")), exe)
+        self.write(config, '{"curVersion":"9.9.37-54395"}')
+        probe = source + "try { Get-NapCatQqExecutable } catch { 'blocked' }"
+        self.assertEqual(self.powershell(probe), "blocked")
+        exe.unlink()
+        self.assertEqual(self.powershell(probe), "blocked")
+        override = self.write(self.root / "other/QQ.exe")
+        self.env["MON_NAPCAT_QQ_EXECUTABLE"] = str(override)
+        self.assertEqual(Path(self.powershell(source + "Get-NapCatQqExecutable")), override)
 
     def test_windows_old_and_relocated_source_find_same_workspace(self):
         for relative in ("BotLauncher", "DLC/BotLauncher"):

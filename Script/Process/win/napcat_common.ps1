@@ -28,32 +28,6 @@ function Get-NapCatPluginEntry {
     return $null
 }
 
-function Get-NapCatQqExecutable {
-    if ($env:MON_NAPCAT_QQ_EXECUTABLE -and (Test-Path -LiteralPath $env:MON_NAPCAT_QQ_EXECUTABLE -PathType Leaf)) {
-        return (Get-Item -LiteralPath $env:MON_NAPCAT_QQ_EXECUTABLE).FullName
-    }
-    $RegistryKeys = @(
-        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\QQ",
-        "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\QQ",
-        "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\QQ"
-    )
-    foreach ($Key in $RegistryKeys) {
-        try {
-            $UninstallString = [string](Get-ItemProperty -LiteralPath $Key -ErrorAction Stop).UninstallString
-            if (-not [string]::IsNullOrWhiteSpace($UninstallString)) {
-                $Candidate = Join-Path (Split-Path -Parent $UninstallString.Trim().Trim('"')) "QQ.exe"
-                if (Test-Path -LiteralPath $Candidate -PathType Leaf) {
-                    return (Get-Item -LiteralPath $Candidate).FullName
-                }
-            }
-        }
-        catch {
-            continue
-        }
-    }
-    return $null
-}
-
 function Get-NapCatShellRoot {
     $PluginEntry = Get-NapCatPluginEntry
     if (-not $PluginEntry) { return $null }

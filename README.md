@@ -1,6 +1,8 @@
 # MonBot - QQ 机器人
 
-基于 NoneBot2 的 QQ 机器人，通过 NapCat 协议与 QQ 通信，通过 WebSocket 与 MonCore 后端交互。
+QQBot 是 EDEN 的免费可选 DLC。此仓库的自研源码和配套文档采用 [MIT 许可证](LICENSE)，允许商用、修改和再分发，须保留版权及许可声明。此授权不覆盖 EDEN 主程序、品牌素材、NapCat、腾讯 QQ 或其他第三方组件。使用预编译包时请同时查看各组件的许可和随附声明。
+
+基于 NoneBot2 的 QQ 机器人，通过 OneBot v11（默认接入外部 NeroNet，可选 NapCat）与 QQ 通信，通过 WebSocket 与 MonCore 后端交互。
 
 ## 源码工作区位置
 
@@ -10,14 +12,14 @@ Mon 工作区中的源码位于 `DLC/BotLauncher/`，机器人核心仍是其内
 
 ## Windows 客户 DLC
 
-QQBot 是独立交付的付费 DLC。客户将主包与 DLC 分别解压为同级的 `EDEN-portable/EDEN_win` 和 `EDEN-portable/QQBot`，从主包 `启动EDEN.vbs` 打开配置管理和 Web，在“机器人设置 → 接入 → QQBot”扫码登录并一键绑定。
+QQBot 是独立交付的免费开源 DLC。客户将主包与 DLC 分别解压为同级的 `EDEN-portable/EDEN_win` 和 `EDEN-portable/QQBot`，启动 EDEN 后，在智能体的“连接 → 社交平台 → QQ → 接入配置”中选择框架。NeroNet 需独立启动并登录，在 EDEN 填入本机正向 WebSocket 端口和访问令牌，检测账号后确认绑定。商业使用请先取得 NeroNet 项目组书面授权。
 
-当前 Windows DLC 内含编译后的 BotCore 与获商用授权的 NapCat，客户无需安装 Python、Node.js 或 NapCat，只需安装官方 Windows QQ。未购买客户只交付主包。后续客户交付不再使用 GitCode Release、私有运行时仓库或稳定清单；安装与升级说明见 [QQBot DLC 安装与使用](../../文档/发布/QQBot%20DLC安装与使用.md)。以下依赖和启动命令适用于源码开发环境。
+当前 Windows DLC 内含编译后的 BotCore 与获商用授权的 NapCat，客户无需安装 Python、Node.js 或 NapCat，使用 NapCat 时另装官方 Windows QQ。无需 QQBot 时只安装主包。后续客户交付不再使用 GitCode Release、私有运行时仓库或稳定清单；安装与升级说明见 [QQBot DLC 安装与使用](../../文档/发布/QQBot%20DLC安装与使用.md)。以下依赖和启动命令适用于源码开发环境。
 
 ## 特性
 
 - 🤖 基于 NoneBot2 框架，稳定可靠
-- 🔌 支持 OneBot v11 协议（NapCat）
+- 🔌 支持 OneBot v11 协议（NeroNet / NapCat）
 - 🌐 与 MonCore 后端实时通信
 - 🎯 智能消息过滤和关键词触发
 - 🔊 支持语音回复（TTS）
@@ -28,7 +30,7 @@ QQBot 是独立交付的付费 DLC。客户将主包与 DLC 分别解压为同�
 ## 源码开发要求
 
 - Python 3.12.6+
-- NapCat（QQ 协议实现）
+- NeroNet 或 NapCat（QQ 协议实现）
 - MonCore 后端服务
 
 ## 快速开始
@@ -90,11 +92,13 @@ Script/Process/linux/restart_process.sh
 Script/Process/linux/logs_process.sh
 ```
 
-当前 Linux MonPM 脚本会先尝试启动 NapCat，再启动 `BotCore/bot.py`。NapCat 和 MonBot 是两个独立应用，分别是 `napcat` 与 `bot`。
+Linux 默认使用外部 NeroNet，只有选择 NapCat 时才会先启动 NapCat，再启动 `BotCore/bot.py`。NapCat 和 MonBot 是两个独立应用，分别是 `napcat` 与 `bot`。
 
 ### NapCat 外置运行时
 
 NapCat 的源码、二进制和解压后的运行时目录不进入 Mon 或子模块源码历史。项目持有人已确认取得作者商用授权，当前 Windows 客户所需的 NapCat 随独立 QQBot DLC 交付，包内保留官方来源、上游版本、完整许可证、校验值和授权说明，不分发腾讯 QQ。
+
+Windows 可为当前用户单独部署腾讯官方 QQ 客户端。将完整程序放在 `%LOCALAPPDATA%\EDEN\NapCat\QQNT`，核对签名及版本后，在其上级目录创建 `qq-version.txt`，写入 `versions/config.json` 中的 `curVersion`。保留该文件时，缺少专用程序或版本变化会阻止启动，不会回退到日常 QQ。更新前停止 NapCat，验证新版本后再调整版本记录。移除版本记录可恢复注册表发现。显式环境变量 `MON_NAPCAT_QQ_EXECUTABLE` 优先于上述设置。此设置只隔离程序目录，不隔离 Windows 用户数据，也不会关闭 QQ 自身的更新。
 
 默认源码部署目录是 `DLC/BotLauncher/napcat`，该目录已被 Git 忽略。旧 Linux 安装器仍包含从 GitCode 私有运行时仓库恢复离线包的代码，仅作为历史维护工具；目录迁移没有改变该安装器的下载来源，不能把它作为后续客户 DLC 的下载入口。
 

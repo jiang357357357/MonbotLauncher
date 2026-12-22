@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Full MonBot launcher.
-    Starts NapCat in a new window and runs QQBot in the current terminal.
+    Runs QQBot with an external OneBot service or managed NapCat.
 #>
 
 param(
@@ -23,7 +23,7 @@ $NapcatStartScript = "$ProjectRoot\Script\Process\win\start_napcat_process.ps1"
 $BotEntry = "$ProjectRoot\BotCore\bot.py"
 
 Write-Host "================================================" -ForegroundColor Cyan
-Write-Host "Full MonBot startup (NapCat + QQBot)" -ForegroundColor Cyan
+Write-Host "QQBot startup" -ForegroundColor Cyan
 Write-Host "================================================" -ForegroundColor Cyan
 Write-Host "Project directory: $ProjectRoot" -ForegroundColor Gray
 Write-Host "Python:   $PythonExe" -ForegroundColor Gray
@@ -44,7 +44,13 @@ if (-not $ok) {
 }
 
 $hasNapcat = $false
-if ((Test-Path $NapcatInfoScript) -and (Test-Path $NapcatStartScript)) {
+. (Join-Path $ProjectRoot 'Script/Process/win/portable_context.ps1')
+$EnvFile = Join-Path (Find-NapCatWorkspaceRoot -ProjectRoot $ProjectRoot) 'Config/ENV/bot.env'
+$Provider = $env:MON_QQBOT_PROVIDER
+if (-not $Provider -and (Test-Path -LiteralPath $EnvFile)) {
+    $Provider = (Get-Content -LiteralPath $EnvFile -Encoding UTF8 | Where-Object { $_ -match '^MON_QQBOT_PROVIDER=' } | Select-Object -First 1) -replace '^MON_QQBOT_PROVIDER=', ''
+}
+if ($Provider -eq 'napcat' -and (Test-Path $NapcatInfoScript) -and (Test-Path $NapcatStartScript)) {
     try {
         $NapcatJson = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $NapcatInfoScript -NoImage -NoLogin 2>$null
         $NapcatInfo = $NapcatJson | ConvertFrom-Json
@@ -65,7 +71,7 @@ if ($hasNapcat) {
     Write-Host "  Waiting 5 seconds for initialization..." -ForegroundColor Yellow
     Start-Sleep -Seconds 5
 } else {
-    Write-Host "[1/2] [!] NapCat is not deployed; skipping" -ForegroundColor Yellow
+    Write-Host "[1/2] Skipping NapCat. Start the selected OneBot service separately." -ForegroundColor Yellow
 }
 Write-Host ""
 

@@ -3,6 +3,7 @@ name = "MonbotLauncher"
 version = "1.12.1"
 description = "MonbotLauncher - QQ机器人，基于 NoneBot2 和 MonCore 后端"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12.6"
 dependencies = [
     "nonebot2[fastapi,aiohttp]>=2.0.0",

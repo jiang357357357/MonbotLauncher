@@ -1,6 +1,6 @@
 """
 MonBot 启动器
-同时启动 NapCat 和 MonBot 两个独立终端窗口
+默认对接外部 NeroNet，选择 NapCat 时通过 MonPM 启动。
 """
 
 import sys
@@ -32,7 +32,18 @@ configure_stdio()
 PROJECT_ROOT = Path(__file__).parent
 
 # NapCat 启动脚本
-NAPCAT_LAUNCHER = PROJECT_ROOT / "napcat" / "launcher.bat"
+NAPCAT_LAUNCHER = PROJECT_ROOT / "Script/Process/win/start_napcat_process.ps1"
+
+
+def use_napcat() -> bool:
+    provider = os.environ.get("MON_QQBOT_PROVIDER")
+    if not provider:
+        root = next((p for p in PROJECT_ROOT.resolve().parents if (p / ".monworkspace").is_file()), None)
+        cfg = root / "Config/ENV/bot.env" if root else None
+        if cfg and cfg.is_file():
+            provider = next((line.split("=", 1)[1].strip() for line in cfg.read_text(encoding="utf-8-sig").splitlines()
+                             if line.startswith("MON_QQBOT_PROVIDER=")), None)
+    return provider == "napcat"
 
 # MonBot 入口文件
 MONBOT_ENTRY = PROJECT_ROOT / "BotCore" / "bot.py"
@@ -80,7 +91,7 @@ def check_env() -> bool:
         print(f"[x] MonBot 入口文件不存在: {MONBOT_ENTRY}")
         ok = False
 
-    if not NAPCAT_LAUNCHER.exists():
+    if use_napcat() and not NAPCAT_LAUNCHER.exists():
         print(f"[x] NapCat 启动脚本不存在: {NAPCAT_LAUNCHER}")
         ok = False
 
@@ -91,7 +102,7 @@ def start_napcat() -> subprocess.Popen:
     """在新终端窗口中启动 NapCat"""
     print("[*] 启动 NapCat...")
     proc = subprocess.Popen(
-        ["cmd", "/k", f"title NapCat && {NAPCAT_LAUNCHER}"],
+        ["powershell.exe", "-NoProfile", "-File", str(NAPCAT_LAUNCHER)],
         creationflags=subprocess.CREATE_NEW_CONSOLE,
         cwd=str(NAPCAT_LAUNCHER.parent),
     )
@@ -115,7 +126,7 @@ def start_monbot() -> subprocess.Popen:
 
 def main():
     print("=" * 40)
-    print("    MonBot + NapCat 启动器")
+    print("    MonBot 启动器")
     print("=" * 40)
     print()
 
@@ -128,16 +139,16 @@ def main():
     print(f"[i] 本次启动目录: {start_dir}")
     print()
 
-    napcat_proc = start_napcat()
-
-    print(f"[~] 等待 NapCat 初始化 ({NAPCAT_WAIT}s)...")
-    time.sleep(NAPCAT_WAIT)
+    if use_napcat():
+        start_napcat()
+        time.sleep(NAPCAT_WAIT)
+    else:
+        print("[i] 请确认外部 NeroNet 已运行。")
 
     monbot_proc = start_monbot()
 
     print()
     print("[ok] 启动完成！")
-    print(f"     NapCat PID : {napcat_proc.pid}")
     print(f"     MonBot PID : {monbot_proc.pid}")
     print()
     print("关闭此窗口不会影响服务运行")

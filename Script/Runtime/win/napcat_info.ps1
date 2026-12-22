@@ -107,45 +107,6 @@ function Find-ShellRoot {
     return $null
 }
 
-function Find-QqExecutable {
-    param([string]$ShellRoot, [string]$PluginDirectory)
-    if (-not [string]::IsNullOrWhiteSpace($PluginDirectory)) {
-        $AppDir = Split-Path -Parent $PluginDirectory
-        $ResourcesDir = Split-Path -Parent $AppDir
-        $VersionDir = Split-Path -Parent $ResourcesDir
-        $VersionQq = Join-Path $VersionDir "QQ.exe"
-        if (Test-Path -LiteralPath $VersionQq -PathType Leaf) {
-            return (Get-Item -LiteralPath $VersionQq).FullName
-        }
-    }
-    if (-not [string]::IsNullOrWhiteSpace($ShellRoot)) {
-        $Qq = Get-ChildItem -LiteralPath $ShellRoot -Recurse -File -Filter "QQ.exe" -ErrorAction SilentlyContinue |
-            Sort-Object LastWriteTimeUtc -Descending |
-            Select-Object -First 1
-        if ($Qq) { return $Qq.FullName }
-    }
-    $RegistryKeys = @(
-        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\QQ",
-        "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\QQ",
-        "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\QQ"
-    )
-    foreach ($Key in $RegistryKeys) {
-        try {
-            $UninstallString = [string](Get-ItemProperty -LiteralPath $Key -ErrorAction Stop).UninstallString
-            if (-not [string]::IsNullOrWhiteSpace($UninstallString)) {
-                $Candidate = Join-Path (Split-Path -Parent $UninstallString.Trim().Trim('"')) "QQ.exe"
-                if (Test-Path -LiteralPath $Candidate -PathType Leaf) {
-                    return (Get-Item -LiteralPath $Candidate).FullName
-                }
-            }
-        }
-        catch {
-            continue
-        }
-    }
-    return ""
-}
-
 function New-EmptyLoginInfo {
     return [ordered]@{
         apiAvailable = $false
@@ -241,7 +202,7 @@ $PluginEntry = Find-NapCatPluginEntry
 $PluginDir = if ($PluginEntry) { Split-Path -Parent $PluginEntry } else { Join-Path $DefaultInstallBaseDir "opt\QQ\resources\app\app_launcher\napcat" }
 $ShellRoot = Find-ShellRoot -PluginDirectory $PluginDir
 $InstallBaseDir = if ($ShellRoot) { $ShellRoot } else { $DefaultInstallBaseDir }
-$QqExecutable = Find-QqExecutable -ShellRoot $ShellRoot -PluginDirectory $PluginDir
+$QqExecutable = Get-NapCatQqExecutable
 $WebuiConfig = Join-Path $PluginDir "config\webui.json"
 $QrcodePath = Join-Path $PluginDir "cache\qrcode.png"
 $LaunchKind = if ($PluginEntry -and $ShellRoot) { "windowsShell" } elseif ($PluginEntry) { "windowsPlugin" } else { "missing" }

@@ -9,7 +9,12 @@ MON_ROOT="$(resolve_mon_workspace_root "$PROJECT_ROOT")"
 MODULE_LAUNCHER="$MON_ROOT/Script/launch/linux/monpm-module.sh"
 
 args=("$@")
-skip_napcat=0
+provider="${MON_QQBOT_PROVIDER:-}"
+if [[ -z "$provider" && -f "$MON_ROOT/Config/ENV/bot.env" ]]; then
+  provider="$(sed -n 's/^MON_QQBOT_PROVIDER=//p' "$MON_ROOT/Config/ENV/bot.env" | tr -d '\r')"
+fi
+skip_napcat=1
+[[ "$provider" == "napcat" ]] && skip_napcat=0
 for arg in "$@"; do
   [[ "$arg" == "--skip-napcat" ]] && skip_napcat=1
 done
