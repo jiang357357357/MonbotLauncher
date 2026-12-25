@@ -143,7 +143,8 @@ def main():
         start_napcat()
         time.sleep(NAPCAT_WAIT)
     else:
-        print("[i] 请确认外部 NeroNet 已运行。")
+        subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                        str(PROJECT_ROOT / "Script/Process/win/ensure_neronet.ps1")], check=True)
 
     monbot_proc = start_monbot()
 

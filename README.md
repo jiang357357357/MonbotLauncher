@@ -2,17 +2,17 @@
 
 QQBot 是 EDEN 的免费可选 DLC。此仓库的自研源码和配套文档采用 [MIT 许可证](LICENSE)，允许商用、修改和再分发，须保留版权及许可声明。此授权不覆盖 EDEN 主程序、品牌素材、NapCat、腾讯 QQ 或其他第三方组件。使用预编译包时请同时查看各组件的许可和随附声明。
 
-基于 NoneBot2 的 QQ 机器人，通过 OneBot v11（默认接入外部 NeroNet，可选 NapCat）与 QQ 通信，通过 WebSocket 与 MonCore 后端交互。
+基于 NoneBot2 的 QQ 机器人，通过 OneBot v11（Windows 默认接入内置 NeroNet，可选 NapCat）与 QQ 通信，通过 WebSocket 与 MonCore 后端交互。
 
 ## 源码工作区位置
 
-Mon 工作区中的源码位于 `DLC/BotLauncher/`，机器人核心仍是其内部子模块 `BotCore/`。以下开发命令从 `DLC/BotLauncher` 目录执行。启动、进程管理和离线维护脚本向上寻找 `.monworkspace` 定位 Mon 根目录，不依赖固定目录层数；独立仓库及现有 QQBot 便携布局继续兼容。
+Mon 工作区中的源码位于 `DLC/BotLauncher/`，机器人核心 `BotCore/` 与启动器由同一个 Git 仓库管理，各自保留独立的 Python 环境和依赖清单。以下开发命令从 `DLC/BotLauncher` 目录执行。启动、进程管理和离线维护脚本向上寻找 `.monworkspace` 定位 Mon 根目录，不依赖固定目录层数；独立仓库及现有 QQBot 便携布局继续兼容。
 
 工作区凭据仍位于根目录 `Config/ENV/bot.env`，设备绑定状态仍位于根目录 `.run/qqbot`；模块内 `BotCore/Config`、`BotCore/data`、`Logs` 和可选 NapCat 运行目录随模块保留。这里的 `DLC/` 是源码分类，源码目录本身不是客户可安装的 DLC 包。
 
 ## Windows 客户 DLC
 
-QQBot 是独立交付的免费开源 DLC。客户将主包与 DLC 分别解压为同级的 `EDEN-portable/EDEN_win` 和 `EDEN-portable/QQBot`，启动 EDEN 后，在智能体的“连接 → 社交平台 → QQ → 接入配置”中选择框架。NeroNet 需独立启动并登录，在 EDEN 填入本机正向 WebSocket 端口和访问令牌，检测账号后确认绑定。商业使用请先取得 NeroNet 项目组书面授权。
+QQBot 是独立交付的免费开源 DLC。客户将主包与 DLC 分别解压为同级的 `EDEN-portable/EDEN_win` 和 `EDEN-portable/QQBot`，启动 EDEN 后，在智能体的“连接 → 社交平台 → QQ → 接入配置”中选择框架。Windows 非官方整合版内置 [NeroNet](https://github.com/RinkaSK/NeroNet)，仅限非商业使用。登录机器人 QQ，点击「启动并检测」，首次使用请在管理界面完成确认和密码修改，返回 EDEN 检测账号并确认绑定。端口和访问令牌自动读取，后续由 MonPM 启动并守护。手动接入与 NapCat 仍可选。商业使用请先取得 NeroNet 项目组书面授权。
 
 当前 Windows DLC 内含编译后的 BotCore 与获商用授权的 NapCat，客户无需安装 Python、Node.js 或 NapCat，使用 NapCat 时另装官方 Windows QQ。无需 QQBot 时只安装主包。后续客户交付不再使用 GitCode Release、私有运行时仓库或稳定清单；安装与升级说明见 [QQBot DLC 安装与使用](../../文档/发布/QQBot%20DLC安装与使用.md)。以下依赖和启动命令适用于源码开发环境。
 
@@ -419,7 +419,7 @@ grep ERROR logs/monbot.log
 
 ## 许可证
 
-本项目沿用 README 中的 MIT 许可声明；当前源码目录未附独立 `LICENSE` 文件。NapCat 和其他第三方组件的许可证及商用授权分别记录在交付包的 `THIRD-PARTY-NOTICES.md` 和 `licenses/`。
+自研源码采用仓库内的 MIT 许可证。NapCat 和其他第三方组件的许可证及商用授权分别记录在交付包的 `THIRD-PARTY-NOTICES.md` 和 `licenses/`。
 
 ## 相关链接
 

@@ -71,12 +71,13 @@ if ($hasNapcat) {
     Write-Host "  Waiting 5 seconds for initialization..." -ForegroundColor Yellow
     Start-Sleep -Seconds 5
 } else {
-    Write-Host "[1/2] Skipping NapCat. Start the selected OneBot service separately." -ForegroundColor Yellow
+    Write-Host "[1/2] Using NeroNet configuration." -ForegroundColor Yellow
 }
 Write-Host ""
 
 Write-Host "[2/2] Starting QQBot in the current terminal... Press Ctrl+C to stop" -ForegroundColor Magenta
 Write-Host ""
 Set-Location $ProjectRoot
+& "$ProjectRoot\Script\Process\win\ensure_neronet.ps1"
 & $PythonExe $BotEntry
 exit $LASTEXITCODE

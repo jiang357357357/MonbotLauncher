@@ -19,6 +19,7 @@ napcat/
 NapCat/
 .runtime/
 /runtime/
+/NeroNet/
 External/NapCat/
 data/napcat/
 data/temp/

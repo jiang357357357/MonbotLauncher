@@ -652,7 +652,7 @@ wheels = [
 
 [[package]]
 name = "monbotlauncher"
-version = "1.12.1"
+version = "2.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiofiles" },

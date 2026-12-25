@@ -15,6 +15,15 @@ function Find-NapCatWorkspaceRoot {
     return $Project.Parent.FullName
 }
 
+function Test-NapCatMonPmDaemon {
+    param([string]$Executable, [string]$Config)
+    try {
+        # Both "daemon stopped" and "daemon running" exit with code 0.
+        $Status = & $Executable daemon status -config $Config 2>$null
+        return ($LASTEXITCODE -eq 0 -and $Status -contains 'daemon running')
+    } catch { return $false }
+}
+
 function Find-NapCatMonPmContext {
     param([Parameter(Mandatory = $true)][string]$ProjectRoot)
     $Current = Get-Item -LiteralPath $ProjectRoot
@@ -35,16 +44,20 @@ function Find-NapCatMonPmContext {
             # Source deployments can also run the merged DLC daemon.
             # Never select a stale merged file just because it exists.
             $SourceExe = Join-Path $Candidate '.run/monpm/monpm.exe'
-            if (-not $env:MONPM_CONFIG_FILE -and (Test-Path -LiteralPath $SourceExe -PathType Leaf) -and
+            if ((Test-Path -LiteralPath $SourceExe -PathType Leaf) -and
                 (Test-Path -LiteralPath $Merged -PathType Leaf) -and
                 (Test-Path -LiteralPath (Join-Path $Candidate '.monworkspace') -PathType Leaf)) {
                 $SourceExe = (Get-Item -LiteralPath $SourceExe).FullName
-                $Daemon = Get-CimInstance Win32_Process -Filter "Name='monpm.exe'" -ErrorAction SilentlyContinue |
-                    Where-Object {
-                        $_.ExecutablePath -eq $SourceExe -and $_.CommandLine -match '\sdaemon\s' -and
-                        $_.CommandLine.Replace('"', '').EndsWith(" -config $Merged", [StringComparison]::OrdinalIgnoreCase)
-                    } | Select-Object -First 1
-                if ($Daemon) { return @{ Root = $Candidate; Executable = $SourceExe; Config = $Merged } }
+                # Query the actual IPC endpoint. Child processes may inherit a stale
+                # MONPM_CONFIG_FILE or lack access to the daemon's command line.
+                $SourceBase = Join-Path $Candidate '.run/monpm/monpm.json'
+                $Configs = if ($env:MONPM_CONFIG_FILE -eq $SourceBase) { @($SourceBase, $Merged) } else { @($Merged, $SourceBase) }
+                foreach ($Config in $Configs) {
+                    if (-not (Test-Path -LiteralPath $Config -PathType Leaf)) { continue }
+                    if (Test-NapCatMonPmDaemon -Executable $SourceExe -Config $Config) {
+                        return @{ Root = $Candidate; Executable = $SourceExe; Config = $Config }
+                    }
+                }
             }
         }
         $Current = $Current.Parent

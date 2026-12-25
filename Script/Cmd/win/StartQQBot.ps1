@@ -39,5 +39,6 @@ if (-not (Test-Path $BotEntry)) {
 
 Write-Host "Starting QQBot... Press Ctrl+C to stop" -ForegroundColor Magenta
 Write-Host ""
+& "$ProjectRoot\Script\Process\win\ensure_neronet.ps1"
 & $PythonExe $BotEntry
 exit $LASTEXITCODE

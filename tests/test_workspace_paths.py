@@ -178,6 +178,21 @@ class WorkspacePathTests(unittest.TestCase):
         self.assertEqual(Path(data["Root"]), self.root)
         self.assertEqual(data["Status"], "running")
 
+    def test_windows_source_uses_live_daemon_even_with_inherited_base_config(self):
+        project = self.project()
+        runtime = self.root / ".run/monpm"
+        for name in ("monpm.exe", "monpm.json", "monpm.dlc.json"):
+            self.write(runtime / name, "fixture")
+        self.env["MONPM_CONFIG_FILE"] = str(runtime / "monpm.json")
+        source = f". {ps_quote(project / 'Script/Process/win/portable_context.ps1')}; "
+        for live in ("monpm.dlc.json", "monpm.json"):
+            with self.subTest(live=live):
+                output = self.powershell(source +
+                    "function Test-NapCatMonPmDaemon { param($Executable,$Config) " +
+                    f"return ((Split-Path $Config -Leaf) -eq '{live}') }}; " +
+                    f"(Find-NapCatMonPmContext -ProjectRoot {ps_quote(project)}).Config")
+                self.assertEqual(Path(output), runtime / live)
+
     def test_windows_sibling_portable_keeps_merged_monpm_context(self):
         project = self.project("QQBot/BotLauncher")
         self.write(project.parent / ".monworkspace", "{}")

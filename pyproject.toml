@@ -1,6 +1,6 @@
 [project]
 name = "MonbotLauncher"
-version = "1.12.1"
+version = "2.0.0"
 description = "MonbotLauncher - QQ机器人，基于 NoneBot2 和 MonCore 后端"
 readme = "README.md"
 license = "MIT"
